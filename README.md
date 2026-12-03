@@ -16,7 +16,7 @@ Cada configuração foi treinada **3 vezes, com sementes aleatórias diferentes*
 épocas: ao todo, mais de 100 treinamentos. Todos os números abaixo são reproduzíveis com
 os comandos da seção [Como rodar](#como-rodar).
 
-**Vídeo de apresentação:** COLE_AQUI_O_LINK_DO_VIDEO · roteiro em
+**Vídeo de apresentação:** [assistir no Google Drive](https://drive.google.com/file/d/1zOS1N9-B5ZHQpA3fo9xU3H7kX2hlylIe/view?usp=sharing) · roteiro em
 [`video/roteiro.md`](video/roteiro.md) · legendas em [`video/apresentacao.srt`](video/apresentacao.srt)
 
 ## Resultado principal
