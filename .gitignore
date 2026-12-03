@@ -1,0 +1,18 @@
+# Ambiente Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Dataset (baixado automaticamente na primeira execução)
+data/
+
+# Log local dos experimentos
+resultados_log.txt
+
+# macOS
+.DS_Store
+
+# Segredos locais
+.env

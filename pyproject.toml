@@ -1,0 +1,28 @@
+[project]
+name = "redes-neurais-fashion-mnist"
+version = "1.0.0"
+description = "Estudo didático de hiperparâmetros de treinamento (inicialização, learning rate, scheduler, momentum, otimizadores e regularização) em uma rede neural para o Fashion-MNIST."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "torch>=2.4",
+    "torchvision>=0.19",
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "matplotlib>=3.9",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.format]
+exclude = ["*.md"]  # mantém o alinhamento dos comentários nos exemplos do README
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

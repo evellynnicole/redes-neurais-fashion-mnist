@@ -1,0 +1,20 @@
+{
+  "name": "Configuração final",
+  "init": "xavier",
+  "optimizer": "adamw",
+  "lr": 0.001,
+  "momentum": 0.0,
+  "nesterov": false,
+  "scheduler": "step",
+  "weight_decay": 0.05,
+  "dropout": 0.0,
+  "augment": false,
+  "epochs": 30,
+  "batch_size": 128,
+  "hidden_sizes": [
+    512,
+    256,
+    128
+  ],
+  "seed": 0
+}

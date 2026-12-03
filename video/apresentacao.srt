@@ -1,0 +1,1496 @@
+1
+00:00:00,000 --> 00:00:00,352
+Olá!
+
+2
+00:00:00,352 --> 00:00:06,692
+Neste vídeo, eu apresento o meu trabalho da
+disciplina de Redes Neurais.
+
+3
+00:00:06,692 --> 00:00:09,774
+A pergunta que guia tudo é simples:
+
+4
+00:00:09,774 --> 00:00:16,730
+com a mesma rede e os mesmos dados, quanto o
+jeito de treinar muda o resultado?
+
+5
+00:00:16,900 --> 00:00:23,329
+Para responder, eu tratei o treinamento como
+um painel com seis botões:
+
+6
+00:00:23,329 --> 00:00:30,302
+a inicialização dos pesos, a taxa de
+aprendizado, o momentum, o otimizador, o
+
+7
+00:00:30,302 --> 00:00:33,924
+escalonamento da taxa e a regularização.
+
+8
+00:00:33,924 --> 00:00:38,270
+Em cada etapa, eu giro um botão e
+meço o efeito.
+
+9
+00:00:39,366 --> 00:00:42,969
+Primeiro, vamos conhecer os
+dados e o modelo.
+
+10
+00:00:42,969 --> 00:00:48,973
+Depois, o método dos experimentos e as cinco
+etapas, uma para cada questão.
+
+11
+00:00:48,973 --> 00:00:55,457
+No fim, o resultado no conjunto de teste, as
+conclusões e um passeio pelo código.
+
+12
+00:00:56,630 --> 00:01:04,615
+O problema escolhido é classificar imagens do
+Fashion-MNIST, um conjunto publicado
+
+13
+00:01:04,615 --> 00:01:06,660
+pela Zalando em 2017.
+
+14
+00:01:06,660 --> 00:01:13,770
+São setenta mil imagens de roupas e
+acessórios, divididas em dez classes:
+
+15
+00:01:13,770 --> 00:01:21,560
+camiseta, calça, suéter, vestido, casaco,
+sandália, camisa, tênis, bolsa e bota.
+
+16
+00:01:22,530 --> 00:01:24,655
+Cada imagem é pequena:
+
+17
+00:01:24,655 --> 00:01:29,967
+vinte e oito por vinte e oito
+pixels, em tons de cinza.
+
+18
+00:01:29,967 --> 00:01:37,984
+Para a rede, ela é só uma tabela de 784 números,
+que vão de zero, o preto, a 255, o
+
+19
+00:01:37,984 --> 00:01:38,660
+branco.
+
+20
+00:01:39,763 --> 00:01:42,988
+Algumas classes são muito parecidas:
+
+21
+00:01:42,988 --> 00:01:46,033
+camisa, camiseta, casaco e suéter.
+
+22
+00:01:46,033 --> 00:01:52,214
+Guarde essas quatro, porque é entre elas
+que o modelo mais vai errar.
+
+23
+00:01:53,096 --> 00:02:00,065
+Das sessenta mil imagens de treino originais, eu
+separei cinquenta mil para treino e
+
+24
+00:02:00,065 --> 00:02:04,296
+dez mil para validação, sempre com
+a mesma semente.
+
+25
+00:02:04,296 --> 00:02:09,107
+As dez mil imagens de teste ficaram
+trancadas até o final.
+
+26
+00:02:09,296 --> 00:02:12,220
+O treino serve para ajustar os pesos.
+
+27
+00:02:12,220 --> 00:02:18,226
+A validação serve para comparar configurações e
+escolher os hiperparâmetros.
+
+28
+00:02:18,226 --> 00:02:21,388
+E o teste é usado uma única vez, no fim.
+
+29
+00:02:21,388 --> 00:02:27,947
+Se eu escolhesse os hiperparâmetros olhando o
+teste, a nota final ficaria otimista.
+
+30
+00:02:29,030 --> 00:02:35,267
+Por último, os pixels são padronizados para média
+zero e desvio-padrão um, usando
+
+31
+00:02:35,267 --> 00:02:39,040
+estatísticas calculadas só no
+conjunto de treino.
+
+32
+00:02:40,430 --> 00:02:44,773
+O modelo é um perceptron
+multicamadas, ou MLP.
+
+33
+00:02:44,773 --> 00:02:49,306
+A primeira coisa que ele faz é
+achatar a imagem:
+
+34
+00:02:49,306 --> 00:02:57,144
+as vinte e oito linhas de pixels são enfileiradas,
+uma depois da outra, em um vetor
+
+35
+00:02:57,144 --> 00:02:58,560
+de 784 valores.
+
+36
+00:02:58,730 --> 00:03:05,752
+Esse vetor passa por três camadas ocultas,
+com 512, 256 e 128 neurônios.
+
+37
+00:03:05,752 --> 00:03:13,458
+Cada neurônio faz uma soma ponderada das suas
+entradas, soma um viés e aplica a
+
+38
+00:03:13,458 --> 00:03:19,700
+ReLU, que zera os valores negativos e
+deixa passar os positivos.
+
+39
+00:03:21,396 --> 00:03:25,959
+A camada de saída tem dez neurônios,
+um para cada classe.
+
+40
+00:03:25,959 --> 00:03:32,443
+Os valores que ela produz, os logits, passam pelo
+softmax e viram probabilidades,
+
+41
+00:03:32,443 --> 00:03:33,483
+que somam um.
+
+42
+00:03:33,483 --> 00:03:39,887
+Para este tênis, o modelo treinado dá quase toda
+a probabilidade à classe certa.
+
+43
+00:03:40,163 --> 00:03:43,942
+Para medir o erro, a perda é a
+entropia cruzada:
+
+44
+00:03:43,942 --> 00:03:48,273
+menos o logaritmo da probabilidade
+dada à classe certa.
+
+45
+00:03:48,273 --> 00:03:53,784
+Se a rede dá noventa por cento para a classe
+certa, a perda é pequena.
+
+46
+00:03:53,784 --> 00:03:56,934
+Se dá cinco por cento, a perda é grande.
+
+47
+00:03:57,930 --> 00:04:03,364
+Somando pesos e vieses, são cerca de
+567 mil parâmetros.
+
+48
+00:04:03,364 --> 00:04:06,372
+Eu escolhi um MLP de propósito:
+
+49
+00:04:06,372 --> 00:04:14,330
+ele treina em dez a vinte segundos, e isso
+permitiu fazer mais de cem treinamentos
+
+50
+00:04:14,330 --> 00:04:15,300
+completos.
+
+51
+00:04:16,313 --> 00:04:22,932
+O treino repete um ciclo de cinco passos
+para cada lote de 128 imagens.
+
+52
+00:04:22,932 --> 00:04:25,822
+O forward calcula as previsões.
+
+53
+00:04:25,822 --> 00:04:27,686
+A perda mede o erro.
+
+54
+00:04:27,686 --> 00:04:31,788
+Os gradientes do passo anterior
+são zerados.
+
+55
+00:04:31,788 --> 00:04:38,407
+A retropropagação calcula os gradientes
+novos, da saída para a entrada.
+
+56
+00:04:38,407 --> 00:04:41,484
+E o otimizador atualiza os pesos.
+
+57
+00:04:42,280 --> 00:04:49,404
+Uma passada pelas cinquenta mil imagens de
+treino, ou 391 lotes, é uma época.
+
+58
+00:04:49,404 --> 00:04:54,770
+Cada experimento deste trabalho
+treinou por trinta épocas.
+
+59
+00:04:56,160 --> 00:04:59,995
+Com tantos botões, como organizar
+os experimentos?
+
+60
+00:04:59,995 --> 00:05:05,366
+Combinando todas as opções que eu queria
+testar, seriam quase nove mil
+
+61
+00:05:05,366 --> 00:05:06,440
+configurações.
+
+62
+00:05:06,440 --> 00:05:07,130
+Inviável.
+
+63
+00:05:07,943 --> 00:05:11,847
+Por isso, eu fiz uma busca gulosa,
+em cinco etapas.
+
+64
+00:05:11,847 --> 00:05:15,750
+Cada etapa varia uma questão e
+mantém o resto fixo.
+
+65
+00:05:15,750 --> 00:05:21,874
+A configuração vencedora de uma etapa vira o
+ponto de partida da etapa seguinte.
+
+66
+00:05:22,576 --> 00:05:28,746
+O ponto de partida é um baseline ingênuo,
+como um iniciante faria:
+
+67
+00:05:28,746 --> 00:05:36,598
+inicialização padrão do PyTorch e SGD com taxa
+0,01, sem momentum, sem escalonamento
+
+68
+00:05:36,598 --> 00:05:38,467
+e sem regularização.
+
+69
+00:05:39,343 --> 00:05:46,272
+Cada configuração foi treinada três vezes, com
+sementes aleatórias diferentes.
+
+70
+00:05:46,272 --> 00:05:50,981
+A semente muda os pesos iniciais e
+a ordem dos lotes.
+
+71
+00:05:50,981 --> 00:05:58,177
+Assim, eu tenho uma média e um desvio-padrão, e
+consigo separar um efeito real de
+
+72
+00:05:58,177 --> 00:05:59,154
+pura sorte.
+
+73
+00:05:59,326 --> 00:06:05,670
+Para escolher a vencedora, o critério é a acurácia
+de validação na última época, na
+
+74
+00:06:05,670 --> 00:06:07,504
+média das três sementes.
+
+75
+00:06:07,504 --> 00:06:11,937
+Esse critério foi definido antes de
+rodar os experimentos.
+
+76
+00:06:12,726 --> 00:06:17,046
+Além da acurácia, eu acompanho
+mais três medidas:
+
+77
+00:06:17,046 --> 00:06:20,661
+a velocidade, em épocas até chegar a 85%;
+
+78
+00:06:20,661 --> 00:06:25,509
+o gap entre treino e validação, que
+mede o sobreajuste;
+
+79
+00:06:25,509 --> 00:06:27,537
+e a perda de validação.
+
+80
+00:06:27,760 --> 00:06:33,570
+No total, foram 34 configurações e
+102 treinamentos.
+
+81
+00:06:35,020 --> 00:06:35,760
+Etapa um:
+
+82
+00:06:35,760 --> 00:06:37,898
+a inicialização dos pesos.
+
+83
+00:06:37,898 --> 00:06:42,751
+Cada neurônio soma muitas entradas
+multiplicadas por pesos.
+
+84
+00:06:42,751 --> 00:06:46,371
+Se os pesos forem grandes, essa
+soma cresce;
+
+85
+00:06:46,371 --> 00:06:48,921
+se forem pequenos, ela encolhe.
+
+86
+00:06:48,921 --> 00:06:51,470
+E isso se repete a cada camada.
+
+87
+00:06:52,453 --> 00:06:58,633
+Veja o que acontece com um sinal
+atravessando dez camadas, logo após a
+
+88
+00:06:58,633 --> 00:06:59,870
+inicialização.
+
+89
+00:06:59,870 --> 00:07:03,666
+Com pesos de desvio-padrão um,
+ele explode:
+
+90
+00:07:03,666 --> 00:07:06,756
+chega à ordem de dez elevado a dez.
+
+91
+00:07:06,756 --> 00:07:09,670
+Com desvio-padrão 0,01, ele some:
+
+92
+00:07:09,670 --> 00:07:12,584
+cai para dez elevado a menos dez.
+
+93
+00:07:12,753 --> 00:07:20,155
+A inicialização de Xavier escolhe a variância dos
+pesos como dois sobre a soma das
+
+94
+00:07:20,155 --> 00:07:22,682
+entradas e saídas da camada.
+
+95
+00:07:22,682 --> 00:07:26,654
+A de He usa dois sobre o número
+de entradas:
+
+96
+00:07:26,654 --> 00:07:31,889
+o fator dois compensa a ReLU, que zera
+metade dos valores.
+
+97
+00:07:31,889 --> 00:07:36,764
+Com He, a escala do sinal fica
+praticamente constante.
+
+98
+00:07:37,753 --> 00:07:41,168
+No treino de verdade, os
+extremos falharam.
+
+99
+00:07:41,168 --> 00:07:47,841
+Com desvio-padrão um, a perda inicial ficou entre
+quarenta mil e cento e três mil e,
+
+100
+00:07:47,841 --> 00:07:50,144
+no passo seguinte, virou NaN:
+
+101
+00:07:50,144 --> 00:07:53,004
+o treino divergiu nas três sementes.
+
+102
+00:07:53,786 --> 00:08:00,060
+Com 0,01, a perda ficou parada em 2,3, que é
+o logaritmo natural de dez:
+
+103
+00:08:00,060 --> 00:08:05,289
+exatamente a perda de quem chuta ao
+acaso entre dez classes.
+
+104
+00:08:05,289 --> 00:08:10,517
+O gradiente é tão pequeno que a rede
+demora a sair do lugar.
+
+105
+00:08:11,286 --> 00:08:17,934
+Na acurácia de validação, Xavier e He
+chegam a 85% em quatro épocas.
+
+106
+00:08:17,934 --> 00:08:24,777
+O padrão do PyTorch leva onze, e a normal
+pequena, quase vinte e oito.
+
+107
+00:08:25,553 --> 00:08:35,077
+No ranking, Xavier ficou em primeiro, com 88,26%,
+seguida de He, com 87,91%, e do
+
+108
+00:08:35,077 --> 00:08:38,604
+padrão do PyTorch, com 87,53%.
+
+109
+00:08:38,604 --> 00:08:46,012
+A inicialização define a velocidade e a
+estabilidade do treino.
+
+110
+00:08:46,012 --> 00:08:48,364
+Seguimos com Xavier.
+
+111
+00:08:49,750 --> 00:08:53,971
+Vamos entender a taxa de
+aprendizado com uma imagem.
+
+112
+00:08:53,971 --> 00:08:59,410
+Imagine que a perda é um vale, e os pesos
+da rede são esta bolinha.
+
+113
+00:08:59,410 --> 00:09:04,280
+A inclinação do vale, no ponto onde ela
+está, é o gradiente:
+
+114
+00:09:04,280 --> 00:09:07,040
+ele aponta para onde a perda sobe.
+
+115
+00:09:07,350 --> 00:09:13,668
+O gradiente descendente dá um passo no
+sentido contrário, ladeira abaixo.
+
+116
+00:09:13,668 --> 00:09:19,640
+E o tamanho desse passo é controlado pela
+taxa de aprendizado, o eta.
+
+117
+00:09:19,950 --> 00:09:24,606
+Com uma taxa pequena demais, a
+bolinha anda devagar:
+
+118
+00:09:24,606 --> 00:09:29,083
+depois de vinte passos, ainda está
+longe do fundo.
+
+119
+00:09:29,083 --> 00:09:36,515
+No experimento, o SGD com taxa 0,001 levou quase
+trinta épocas para chegar a 85% de
+
+120
+00:09:36,515 --> 00:09:37,320
+acurácia.
+
+121
+00:09:37,716 --> 00:09:42,127
+Com uma taxa adequada, ela chega ao
+fundo em poucos passos.
+
+122
+00:09:42,466 --> 00:09:47,142
+Mas, com uma taxa grande demais, cada
+passo passa do ponto:
+
+123
+00:09:47,142 --> 00:09:52,848
+a bolinha pula de um lado para o outro, cada
+vez mais alto, até escapar.
+
+124
+00:09:52,848 --> 00:09:58,237
+O treino diverge, e a perda vira NaN, como
+aconteceu com a taxa 0,5.
+
+125
+00:10:02,016 --> 00:10:08,148
+Na prática, a perda depende de muitos pesos ao
+mesmo tempo, e o vale costuma ser
+
+126
+00:10:08,148 --> 00:10:10,983
+estreito e alongado, como esta calha.
+
+127
+00:10:10,983 --> 00:10:14,279
+A parede íngreme limita o
+tamanho do passo:
+
+128
+00:10:14,279 --> 00:10:20,564
+o SGD puro ziguezagueia entre as paredes e depois
+avança muito devagar ao longo do
+
+129
+00:10:20,564 --> 00:10:20,947
+vale.
+
+130
+00:10:21,316 --> 00:10:24,432
+O momentum funciona como uma bola pesada:
+
+131
+00:10:24,432 --> 00:10:28,004
+ele acumula a velocidade dos
+passos anteriores.
+
+132
+00:10:28,004 --> 00:10:33,931
+Mesmo com uma taxa menor que a do SGD, em
+quarenta passos ela chegou ao fundo,
+
+133
+00:10:33,931 --> 00:10:37,807
+enquanto o SGD não percorreu nem
+metade do caminho.
+
+134
+00:10:38,183 --> 00:10:41,508
+Vendo de cima, dá para entender o porquê.
+
+135
+00:10:41,508 --> 00:10:45,400
+A velocidade é uma soma dos
+gradientes recentes.
+
+136
+00:10:45,400 --> 00:10:51,077
+Ao longo do vale, eles apontam sempre para o
+mesmo lado e se acumulam.
+
+137
+00:10:51,077 --> 00:10:56,754
+Na direção das paredes, eles se alternam e,
+em boa parte, se cancelam.
+
+138
+00:10:58,050 --> 00:11:01,819
+Existe ainda uma variação, o
+momentum de Nesterov.
+
+139
+00:11:01,819 --> 00:11:08,077
+Ele calcula o gradiente um pouco adiante, no ponto
+para onde a velocidade vai levar
+
+140
+00:11:08,077 --> 00:11:11,620
+a bola, e assim corrige a
+trajetória mais cedo.
+
+141
+00:11:12,616 --> 00:11:19,495
+Com beta igual a 0,9, o passo efetivo fica
+cerca de dez vezes maior.
+
+142
+00:11:19,495 --> 00:11:23,035
+Isso ajuda quando a taxa é pequena:
+
+143
+00:11:23,035 --> 00:11:29,306
+com taxa 0,001, o momentum levou a
+acurácia de 85% para 88,5%.
+
+144
+00:11:29,306 --> 00:11:33,049
+Mas atrapalha quando ela já é grande:
+
+145
+00:11:33,049 --> 00:11:39,421
+com taxa 0,5, o treino com momentum
+divergiu nas três sementes.
+
+146
+00:11:39,421 --> 00:11:45,187
+Por isso, taxa e momentum precisam
+ser escolhidos juntos.
+
+147
+00:11:47,750 --> 00:11:51,874
+No experimento, eu testei uma grade:
+
+148
+00:11:51,874 --> 00:12:00,124
+quatro taxas, de 0,001 a 0,5, com SGD puro,
+com momentum e com Nesterov.
+
+149
+00:12:00,124 --> 00:12:05,280
+Este é o mapa da acurácia de
+validação final.
+
+150
+00:12:05,583 --> 00:12:13,775
+Na primeira linha, sem momentum, a taxa 0,001 é
+lenta demais e a 0,5 diverge em duas
+
+151
+00:12:13,775 --> 00:12:14,653
+sementes.
+
+152
+00:12:14,653 --> 00:12:22,553
+Com momentum, a faixa boa se desloca para taxas
+menores, porque o passo efetivo é
+
+153
+00:12:22,553 --> 00:12:24,114
+dez vezes maior.
+
+154
+00:12:25,016 --> 00:12:28,793
+As melhores células ficam perto de 88,9%:
+
+155
+00:12:28,793 --> 00:12:33,214
+momentum com 0,01 e Nesterov com
+0,01 e com 0,1.
+
+156
+00:12:33,214 --> 00:12:39,753
+Só que a diferença entre elas é menor que a
+variação entre as sementes:
+
+157
+00:12:39,753 --> 00:12:40,859
+é um empate.
+
+158
+00:12:40,859 --> 00:12:48,227
+Sem repetir os experimentos, eu poderia declarar
+uma vencedora que é pura sorte.
+
+159
+00:12:48,550 --> 00:12:52,033
+O critério escolheu Nesterov com taxa 0,1.
+
+160
+00:12:52,033 --> 00:12:52,863
+Um alerta:
+
+161
+00:12:52,863 --> 00:12:59,498
+essas configurações rápidas já decoram o treino,
+com um gap de sete a dez pontos
+
+162
+00:12:59,498 --> 00:13:01,572
+entre treino e validação.
+
+163
+00:13:01,572 --> 00:13:04,640
+Vamos voltar a isso na regularização.
+
+164
+00:13:06,220 --> 00:13:07,270
+Etapa três:
+
+165
+00:13:07,270 --> 00:13:09,753
+o algoritmo de otimização.
+
+166
+00:13:09,753 --> 00:13:13,859
+O SGD usa a mesma taxa para
+todos os pesos.
+
+167
+00:13:13,859 --> 00:13:20,161
+Mas alguns pesos recebem gradientes
+enormes, e outros, minúsculos.
+
+168
+00:13:20,161 --> 00:13:26,750
+Com um passo único, um deles oscila e o
+outro quase não sai do lugar.
+
+169
+00:13:27,553 --> 00:13:34,274
+O RMSProp guarda, para cada peso, uma média
+móvel do quadrado dos gradientes, e
+
+170
+00:13:34,274 --> 00:13:37,422
+divide o passo pela raiz dessa média.
+
+171
+00:13:37,422 --> 00:13:41,335
+Quem tem gradientes grandes dá
+passos menores;
+
+172
+00:13:41,335 --> 00:13:45,164
+quem tem gradientes pequenos,
+passos maiores.
+
+173
+00:13:46,086 --> 00:13:48,291
+O Adam junta as duas ideias:
+
+174
+00:13:48,291 --> 00:13:54,825
+uma média dos gradientes, que funciona como
+momentum, e a média dos quadrados, como
+
+175
+00:13:54,825 --> 00:13:55,691
+no RMSProp.
+
+176
+00:13:55,691 --> 00:14:00,257
+E ainda corrige o viés dessas médias,
+que começam em zero.
+
+177
+00:14:02,086 --> 00:14:11,567
+Como a escala do passo muda, a taxa boa para
+o Adam não é a mesma do SGD.
+
+178
+00:14:11,567 --> 00:14:18,450
+Por isso, cada otimizador foi
+testado com três taxas:
+
+179
+00:14:18,450 --> 00:14:21,177
+0,01, 0,001 e 0,0001.
+
+180
+00:14:22,086 --> 00:14:27,420
+Com taxa 0,01, os dois adaptativos
+ficaram instáveis:
+
+181
+00:14:27,420 --> 00:14:35,472
+o RMSProp terminou em 84%, com variação de três
+pontos e meio entre as sementes.
+
+182
+00:14:35,472 --> 00:14:42,617
+Com as taxas menores, todos chegam à faixa
+de 89%, junto do melhor SGD.
+
+183
+00:14:43,520 --> 00:14:49,020
+O Adam com taxa 0,001 ficou em
+primeiro, com 89,03%.
+
+184
+00:14:49,020 --> 00:14:55,684
+Mas as quatro primeiras estão a apenas
+0,14 ponto uma da outra:
+
+185
+00:14:55,684 --> 00:14:59,809
+bem ajustados, os otimizadores empatam.
+
+186
+00:14:59,809 --> 00:15:02,877
+O que muda é a faixa de taxa:
+
+187
+00:15:02,877 --> 00:15:07,214
+a do Adam é cem vezes menor que a do SGD.
+
+188
+00:15:07,214 --> 00:15:10,810
+O Adam segue para a próxima etapa.
+
+189
+00:15:12,390 --> 00:15:13,616
+Etapa quatro:
+
+190
+00:15:13,616 --> 00:15:17,294
+o escalonamento da taxa de aprendizado.
+
+191
+00:15:17,294 --> 00:15:21,915
+Cada lote dá uma estimativa
+ruidosa do gradiente.
+
+192
+00:15:21,915 --> 00:15:29,272
+Com a taxa constante, os pesos ficam pulando em
+volta do mínimo, sem conseguir
+
+193
+00:15:29,272 --> 00:15:30,120
+assentar.
+
+194
+00:15:30,290 --> 00:15:36,811
+A ideia é dar passos grandes no começo, para
+avançar rápido, e passos pequenos no
+
+195
+00:15:36,811 --> 00:15:38,260
+fim, para refinar.
+
+196
+00:15:38,260 --> 00:15:44,620
+Quando a taxa cai, a nuvem de pulos encolhe e os
+pesos assentam perto do fundo.
+
+197
+00:15:45,490 --> 00:15:47,992
+Eu testei três estratégias:
+
+198
+00:15:47,992 --> 00:15:49,567
+a taxa constante;
+
+199
+00:15:49,567 --> 00:15:55,591
+os degraus, que dividem a taxa por dez
+depois das épocas 15 e 22;
+
+200
+00:15:55,591 --> 00:16:00,780
+e o cosseno, que reduz a taxa
+suavemente até quase zero.
+
+201
+00:16:00,956 --> 00:16:03,155
+O efeito aparece na hora:
+
+202
+00:16:03,155 --> 00:16:10,369
+quando a taxa em degraus cai, na época 15, a
+acurácia de validação dá um salto e a
+
+203
+00:16:10,369 --> 00:16:12,568
+perda de treino despenca.
+
+204
+00:16:12,568 --> 00:16:16,527
+O cosseno chega ao mesmo
+patamar, aos poucos.
+
+205
+00:16:17,523 --> 00:16:25,433
+Degraus e cosseno empataram, perto de 90%,
+contra 89,03% da taxa constante.
+
+206
+00:16:25,433 --> 00:16:33,766
+É um ganho de um ponto, bem acima do ruído, sem
+nenhuma época a mais de treino.
+
+207
+00:16:33,766 --> 00:16:37,774
+Os degraus seguem para a última etapa.
+
+208
+00:16:39,360 --> 00:16:40,542
+Etapa cinco:
+
+209
+00:16:40,542 --> 00:16:41,921
+regularização.
+
+210
+00:16:41,921 --> 00:16:50,097
+A essa altura, a rede acerta 98,6% das imagens de
+treino, mas 90% das de validação.
+
+211
+00:16:50,097 --> 00:16:57,486
+Ela começou a decorar detalhes do treino que
+não se repetem em dados novos.
+
+212
+00:16:57,486 --> 00:17:01,130
+Isso é o sobreajuste, ou overfitting.
+
+213
+00:17:02,026 --> 00:17:09,777
+A regularização L2 soma à perda uma penalidade
+proporcional ao quadrado dos pesos.
+
+214
+00:17:09,777 --> 00:17:17,528
+Na prática, a cada passo, todos os pesos encolhem
+um pouco, e só continuam grandes
+
+215
+00:17:17,528 --> 00:17:19,797
+os que realmente ajudam.
+
+216
+00:17:20,693 --> 00:17:27,306
+No Adam, essa penalidade passa pela divisão
+adaptativa e perde força.
+
+217
+00:17:27,306 --> 00:17:29,319
+O AdamW corrige isso:
+
+218
+00:17:29,319 --> 00:17:33,824
+aplica o decaimento separado,
+direto nos pesos.
+
+219
+00:17:34,760 --> 00:17:39,413
+O dropout desliga neurônios ao acaso, a
+cada lote do treino.
+
+220
+00:17:39,413 --> 00:17:45,541
+Como nenhum neurônio está sempre presente, a
+rede não pode depender de um só, e
+
+221
+00:17:45,541 --> 00:17:48,410
+aprende representações mais robustas.
+
+222
+00:17:49,193 --> 00:17:53,866
+E o aumento de dados cria variações
+das imagens de treino:
+
+223
+00:17:53,866 --> 00:17:57,733
+espelha na horizontal e desloca
+até dois pixels.
+
+224
+00:17:57,733 --> 00:18:02,164
+Assim, a rede quase nunca vê a mesma
+imagem duas vezes.
+
+225
+00:18:02,943 --> 00:18:08,258
+Aqui estão o treino e a validação de
+cada configuração;
+
+226
+00:18:08,258 --> 00:18:11,737
+a distância entre os pontos é o gap.
+
+227
+00:18:11,737 --> 00:18:19,468
+O dropout de 0,2 reduz o gap de 8,5 para 5,4
+pontos, e o L2 para 6,3, sem perder
+
+228
+00:18:19,468 --> 00:18:21,594
+acurácia de validação.
+
+229
+00:18:21,776 --> 00:18:28,971
+Já o dropout de 0,5 e o aumento de dados quase
+fecham o gap, mas derrubam a
+
+230
+00:18:28,971 --> 00:18:30,986
+validação para 88,7%.
+
+231
+00:18:30,986 --> 00:18:36,166
+A regularização ficou forte demais
+para trinta épocas:
+
+232
+00:18:36,166 --> 00:18:40,387
+saímos do sobreajuste e caímos
+no subajuste.
+
+233
+00:18:41,376 --> 00:18:46,146
+A perda de validação mostra o que a
+acurácia esconde.
+
+234
+00:18:46,146 --> 00:18:52,177
+Sem regularização, ela atinge o mínimo na
+época sete e depois sobe:
+
+235
+00:18:52,177 --> 00:18:56,767
+a rede fica confiante demais nos
+exemplos que erra.
+
+236
+00:18:56,767 --> 00:19:01,627
+Com L2 ou dropout, ela termina de 27
+a 30% mais baixa.
+
+237
+00:19:01,910 --> 00:19:05,824
+Isso exige cuidado com a
+parada antecipada:
+
+238
+00:19:05,824 --> 00:19:12,651
+se ela monitorasse a perda, o treino pararia
+na época sete, com só 88,6% de
+
+239
+00:19:12,651 --> 00:19:13,470
+acurácia.
+
+240
+00:19:13,470 --> 00:19:18,840
+A métrica que você monitora define o
+modelo que você obtém.
+
+241
+00:19:19,810 --> 00:19:27,032
+Pela acurácia, o AdamW ficou em primeiro, com
+90,13%, empatado com o treino sem
+
+242
+00:19:27,032 --> 00:19:30,415
+regularização e com o dropout de 0,2.
+
+243
+00:19:30,415 --> 00:19:33,798
+Eu mantive o critério definido antes;
+
+244
+00:19:33,798 --> 00:19:40,380
+mas, se as probabilidades importassem, o
+dropout seria a melhor escolha.
+
+245
+00:19:45,680 --> 00:19:50,296
+Antes do teste, uma visão do caminho todo.
+
+246
+00:19:50,296 --> 00:19:55,462
+Partimos de 87,53% na validação
+com o baseline.
+
+247
+00:19:55,462 --> 00:20:04,256
+Inicialização e momentum somaram cerca de 0,7
+ponto cada, o Adam ganhou pouco, o
+
+248
+00:20:04,256 --> 00:20:11,730
+escalonamento deu o maior salto, e a
+regularização fechou em 90,13%.
+
+249
+00:20:12,613 --> 00:20:15,639
+Agora, o cofre do teste é aberto.
+
+250
+00:20:15,639 --> 00:20:23,251
+Eu treinei o baseline e a configuração final com
+cinco sementes cada, e avaliei nas
+
+251
+00:20:23,251 --> 00:20:25,544
+dez mil imagens de teste.
+
+252
+00:20:26,213 --> 00:20:29,394
+O baseline acerta 87,35%.
+
+253
+00:20:29,394 --> 00:20:33,085
+A configuração final, 90,02%.
+
+254
+00:20:33,085 --> 00:20:35,884
+São 2,7 pontos a mais:
+
+255
+00:20:35,884 --> 00:20:44,283
+cerca de 270 erros a menos em dez mil
+imagens, ou 21% menos erros.
+
+256
+00:20:44,283 --> 00:20:49,501
+Mesma rede, mesmos dados e mesmas épocas:
+
+257
+00:20:49,501 --> 00:20:53,064
+só mudou o jeito de treinar.
+
+258
+00:20:53,946 --> 00:20:59,071
+E o resultado no teste ficou colado na
+validação, que era 90,1%:
+
+259
+00:20:59,071 --> 00:21:05,076
+sinal de que a escolha dos hiperparâmetros não
+ficou viciada no conjunto de
+
+260
+00:21:05,076 --> 00:21:05,877
+validação.
+
+261
+00:21:06,646 --> 00:21:08,335
+Mas há um porém.
+
+262
+00:21:08,335 --> 00:21:16,571
+A perda de teste da configuração final, 0,42, é
+maior que a do baseline, 0,36.
+
+263
+00:21:16,571 --> 00:21:23,856
+O modelo final erra menos, mas, quando
+erra, erra com mais confiança.
+
+264
+00:21:23,856 --> 00:21:27,657
+É o preço de escolher pela acurácia.
+
+265
+00:21:28,446 --> 00:21:32,122
+Por classe, calça e bolsa passam de 97%.
+
+266
+00:21:32,122 --> 00:21:36,165
+A mais difícil, de longe, é
+camisa, com 72%.
+
+267
+00:21:36,165 --> 00:21:39,381
+Mas foi também a que mais melhorou:
+
+268
+00:21:39,381 --> 00:21:43,057
+mais nove pontos em relação ao baseline.
+
+269
+00:21:43,846 --> 00:21:47,763
+A matriz de confusão mostra onde
+estão os erros:
+
+270
+00:21:47,763 --> 00:21:53,557
+camisa confundida com camiseta, e casaco com
+suéter, nos dois sentidos.
+
+271
+00:21:53,557 --> 00:21:58,290
+São peças parecidas até para nós, em
+imagens tão pequenas.
+
+272
+00:21:58,290 --> 00:22:04,737
+O próximo ganho viria de uma rede convolucional,
+que enxerga formas e texturas.
+
+273
+00:22:05,910 --> 00:22:11,783
+Resumindo, esta é a melhor
+combinação encontrada:
+
+274
+00:22:11,783 --> 00:22:21,732
+inicialização Xavier, otimizador AdamW com taxa
+0,001 e decaimento de pesos 0,05, e
+
+275
+00:22:21,732 --> 00:22:27,726
+a taxa dividida por dez depois das
+épocas 15 e 22.
+
+276
+00:22:27,726 --> 00:22:32,520
+Trinta épocas, com lotes de 128 imagens.
+
+277
+00:22:33,510 --> 00:22:35,031
+Agora, as lições.
+
+278
+00:22:35,031 --> 00:22:38,611
+A inicialização decide se o treino anda.
+
+279
+00:22:38,611 --> 00:22:45,680
+A taxa de aprendizado é o botão mais sensível, e
+o momentum muda a escala dela.
+
+280
+00:22:46,976 --> 00:22:50,692
+Bem ajustados, os otimizadores empatam.
+
+281
+00:22:50,692 --> 00:22:57,267
+E reduzir a taxa no fim do treino foi o
+maior ganho, e saiu de graça.
+
+282
+00:22:59,576 --> 00:23:05,888
+Para avaliar regularização, olhe o gap e a
+perda, não só a acurácia.
+
+283
+00:23:05,888 --> 00:23:08,580
+E repita com várias sementes:
+
+284
+00:23:08,580 --> 00:23:12,107
+muitas vitórias estão dentro do ruído.
+
+285
+00:23:15,143 --> 00:23:17,558
+O trabalho tem limitações:
+
+286
+00:23:17,558 --> 00:23:25,083
+a busca gulosa não explora todas as interações
+entre os botões, três sementes são
+
+287
+00:23:25,083 --> 00:23:32,422
+poucas para testes estatísticos rigorosos, e um
+MLP tem um teto neste problema.
+
+288
+00:23:32,422 --> 00:23:35,674
+Redes convolucionais passam de 92%.
+
+289
+00:23:40,040 --> 00:23:44,240
+Agora, um passeio pelo código, que
+está no GitHub.
+
+290
+00:23:44,240 --> 00:23:47,348
+Ele é escrito em Python, com PyTorch.
+
+291
+00:23:47,348 --> 00:23:49,617
+Na raiz ficam três scripts:
+
+292
+00:23:49,617 --> 00:23:55,582
+um roda os experimentos, outro avalia no
+teste e outro gera as figuras.
+
+293
+00:23:55,582 --> 00:24:02,050
+E a pasta src tem os módulos de dados, modelo,
+treino e o plano experimental.
+
+294
+00:24:04,940 --> 00:24:11,038
+Tudo começa no TrainConfig, um objeto que reúne
+todos os hiperparâmetros de um
+
+295
+00:24:11,038 --> 00:24:11,977
+experimento.
+
+296
+00:24:11,977 --> 00:24:15,573
+Cada botão que vimos no vídeo é
+um campo aqui:
+
+297
+00:24:15,573 --> 00:24:22,063
+a inicialização, o otimizador, a taxa, o momentum,
+o escalonador e a regularização.
+
+298
+00:24:22,063 --> 00:24:25,190
+Até a semente faz parte da configuração.
+
+299
+00:24:26,206 --> 00:24:28,862
+O modelo é montado em um laço:
+
+300
+00:24:28,862 --> 00:24:36,211
+para cada tamanho de camada oculta, uma camada
+linear e uma ReLU, e o dropout entra
+
+301
+00:24:36,211 --> 00:24:37,716
+só se for pedido.
+
+302
+00:24:37,716 --> 00:24:41,257
+No fim, a camada de saída, sem ativação.
+
+303
+00:24:42,273 --> 00:24:49,041
+Este é o coração do treino, e são as mesmas
+cinco linhas do ciclo que vimos no
+
+304
+00:24:49,041 --> 00:24:49,649
+começo:
+
+305
+00:24:49,649 --> 00:24:56,244
+o forward, a perda, zerar os gradientes, o
+backward e o passo do otimizador.
+
+306
+00:24:57,273 --> 00:25:01,020
+As questões estudadas entram por
+três funções:
+
+307
+00:25:01,020 --> 00:25:05,420
+initialize_weights, build_optimizer
+e build_scheduler.
+
+308
+00:25:05,420 --> 00:25:11,204
+Trocar de otimizador, por exemplo, é só
+mudar um texto na configuração.
+
+309
+00:25:12,206 --> 00:25:17,037
+O plano experimental fica no
+arquivo experiments.py.
+
+310
+00:25:17,037 --> 00:25:24,377
+Cada etapa é uma função que recebe a melhor
+configuração até agora e devolve as
+
+311
+00:25:24,377 --> 00:25:26,142
+variações a testar.
+
+312
+00:25:26,142 --> 00:25:33,853
+O script run_experiments percorre as etapas,
+treina cada variação com três sementes
+
+313
+00:25:33,853 --> 00:25:35,897
+e escolhe a vencedora.
+
+314
+00:25:36,906 --> 00:25:39,958
+Cada treino é salvo em um arquivo JSON.
+
+315
+00:25:39,958 --> 00:25:46,373
+Por isso, o script pode ser interrompido e
+retomado sem perder nada, e os gráficos
+
+316
+00:25:46,373 --> 00:25:48,877
+são gerados sem treinar de novo.
+
+317
+00:25:49,823 --> 00:25:53,617
+Para reproduzir tudo, bastam
+quatro comandos:
+
+318
+00:25:53,617 --> 00:26:00,531
+instalar as dependências com o uv, rodar os
+experimentos, avaliar no teste e gerar
+
+319
+00:26:00,531 --> 00:26:01,458
+as figuras.
+
+320
+00:26:01,458 --> 00:26:05,674
+E há testes automatizados, que
+rodam com o pytest.
+
+321
+00:26:11,470 --> 00:26:13,237
+Agradeço por assistir!
+
+322
+00:26:13,237 --> 00:26:19,747
+O código, os resultados de todos os experimentos
+e o roteiro deste vídeo estão no
+
+323
+00:26:19,747 --> 00:26:21,675
+repositório do trabalho.
+
+324
+00:26:21,675 --> 00:26:22,800
+Até a próxima!
+
